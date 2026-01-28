@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">New Sales Agreement</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.customer_id.label(class="form-label") }}
+                            {{ form.customer_id(class="form-select") }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.vehicle_id.label(class="form-label") }}
+                            {{ form.vehicle_id(class="form-select") }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.sale_type.label(class="form-label") }}
+                        {{ form.sale_type(class="form-select") }}
+                    </div>
+
+                    <!-- Credit Details Section -->
+                    <div class="card bg-light p-3 mb-3" id="credit-details">
+                        <h6 class="card-title mb-3">Credit Configuration</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.down_payment.label(class="form-label") }}
+                                {{ form.down_payment(class="form-control") }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.duration.label(class="form-label") }}
+                                {{ form.duration(class="form-control") }}
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> 
+                            Note: Purchase date is set to today. Next payment due date is automatically set to 30 days from purchase.
+                        </small>
+                    </div>
+
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simple script to hide credit fields if Cash is selected
+    const typeSelect = document.getElementById('sale_type');
+    const creditDiv = document.getElementById('credit-details');
+    
+    function toggleCredit() {
+        if(typeSelect.value === 'Cash') {
+            creditDiv.style.display = 'none';
+        } else {
+            creditDiv.style.display = 'block';
+        }
+    }
+    
+    typeSelect.addEventListener('change', toggleCredit);
+    // Run on load
+    toggleCredit();
+</script>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 style="font-weight: 700; color: var(--primary);">Sales Report</h2>
+        <p class="text-muted small">Generated on {{ now.strftime('%B %d, %Y') }}</p>
+    </div>
+</div>
+
+<!-- FILTER FORM -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-3">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold text-muted">Start Date</label>
+                <input type="date" name="start_date" class="form-control form-control-sm" value="{{ request.args.get('start_date', '') }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold text-muted">End Date</label>
+                <input type="date" name="end_date" class="form-control form-control-sm" value="{{ request.args.get('end_date', '') }}">
+            </div>
+            <div class="col-md-3">
+                 <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-filter me-2"></i> Filter Report</button>
+            </div>
+            <div class="col-md-3 text-end">
+                 <a href="{{ url_for('sales_report') }}" class="text-decoration-none small">Reset Date</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Export Buttons -->
+<div class="d-flex justify-content-end mb-3">
+    <div class="btn-group">
+        <button onclick="exportPDF()" class="btn btn-danger btn-sm shadow"><i class="fas fa-file-pdf me-2"></i> Export PDF</button>
+        <a href="{{ url_for('export_sales_excel', **request.args) }}" class="btn btn-success btn-sm shadow"><i class="fas fa-file-excel me-2"></i> Export Excel</a>
+    </div>
+</div>
+
+<!-- Report Container -->
+<div id="report-container" class="card shadow-sm">
+    <div class="card-body p-2">
+        <div class="text-center mb-2 d-none d-print-block">
+            <h5>Keron Motors - Detailed Sales Report</h5>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm table-striped align-middle mb-0 small" id="sales-table">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Client Name</th>
+                        <th>NIN</th>
+                        <th>Eng Size</th>
+                        <th>Eng No</th>
+                        <th>Chassis No</th>
+                        <th>Reg No</th>
+                        <th>Type</th>
+                        <th class="text-end">Cost Pr</th>
+                        <th>Date</th>
+                        <th class="text-end">Total Pr</th>
+                        <th class="text-end">Paid</th>
+                        <th class="text-end">Bal</th>
+                        <th class="text-end">Bal Comp</th>
+                        <th class="text-end">Bal Me</th>
+                        <th>Contact</th>
+                        <th>TIN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in sales %}
+                    <tr>
+                        <td class="fw-bold">{{ row['Client Name'] }}</td>
+                        <td>{{ row['NIN'] }}</td>
+                        <td>{{ row['ENGINE SIZE'] }}</td>
+                        <td class="small text-muted">{{ row['Engine Number'] }}</td>
+                        <td class="small text-muted">{{ row['Chassis Number'] }}</td>
+                        <td class="text-primary fw-bold">{{ row['Reg Number'] }}</td>
+                        <td>
+                            {% if row['Sale Type'] == 'Loan' %}
+                                <span class="badge bg-warning text-dark">Loan</span>
+                            {% else %}
+                                <span class="badge bg-success">Cash</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">UGX {{ "{:,.0f}".format(row['COST PRICE']) }}</td>
+                        <td class="small">{{ row['Date Purchased'] }}</td>
+                        <td class="text-end">UGX {{ "{:,.0f}".format(row['Total Price']) }}</td>
+                        <td class="text-end text-success">UGX {{ "{:,.0f}".format(row['Amount Paid']) }}</td>
+                        <td class="text-end fw-bold text-danger">UGX {{ "{:,.0f}".format(row['Total Balance']) }}</td>
+                        <td class="text-end bg-light">UGX {{ "{:,.0f}".format(row['Balance for Company']) }}</td>
+                        <td class="text-end bg-info-subtle">UGX {{ "{:,.0f}".format(row['Balance for Me']) }}</td>
+                        <td class="small">{{ row['CONTACT'] }}</td>
+                        <td class="small text-muted">{{ row['TIN'] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="16" class="text-center py-4">No sales records found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- HTML2PDF Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    function exportPDF() {
+        var element = document.getElementById('report-container');
+        var opt = {
+            margin:       0.2, // Reduced margins for landscape
+            filename:     'keron_sales_report.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2 },
+            jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' } // IMPORTANT: Landscape
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+{% endblock %}

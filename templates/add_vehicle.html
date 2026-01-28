@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Add Vehicle Batch to Inventory</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <h6 class="text-muted text-uppercase small fw-bold mb-3">General Details</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.model.label(class="form-label") }}
+                            {{ form.model(class="form-control") }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.type.label(class="form-label") }}
+                            {{ form.type(class="form-select") }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.year.label(class="form-label") }}
+                            {{ form.year(class="form-control") }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.color.label(class="form-label") }}
+                            {{ form.color(class="form-control") }}
+                        </div>
+                    </div>
+
+                    <!-- New Section: Specifications -->
+                    <h6 class="text-muted text-uppercase small fw-bold mb-3 mt-4">Vehicle Specifications</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            {{ form.chassis_number.label(class="form-label") }}
+                            {{ form.chassis_number(class="form-control") }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.engine_number.label(class="form-label") }}
+                            {{ form.engine_number(class="form-control") }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.reg_number.label(class="form-label") }}
+                            {{ form.reg_number(class="form-control") }}
+                        </div>
+                    </div>
+
+                    <h6 class="text-muted text-uppercase small fw-bold mb-3 mt-4">Stock & Financials</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            {{ form.quantity.label(class="form-label") }}
+                            {{ form.quantity(class="form-control", value="1") }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.purchase_price.label(class="form-label") }}
+                            {{ form.purchase_price(class="form-control") }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.selling_price.label(class="form-label") }}
+                            {{ form.selling_price(class="form-control") }}
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        {{ form.submit(class="btn btn-primary") }}
+                        <a href="{{ url_for('inventory') }}" class="btn btn-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

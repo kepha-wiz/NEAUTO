@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Sales Records</h2>
+    <a href="{{ url_for('new_sale') }}" class="btn btn-primary">+ New Sale</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Vehicle Details</th>
+                        <th>Sale Type</th>
+                        <th>Total Amount</th>
+                        <th>Balance</th>
+                        <th>Next Due</th> <!-- New Column -->
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                    <tr>
+                        <td>{{ sale.date.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <div class="fw-bold">{{ sale.customer.name }}</div>
+                            <small class="text-muted">{{ sale.customer.phone }}</small>
+                        </td>
+                        <td>
+                            <!-- Display Model, Type Badge, and Reg Number -->
+                            <div class="fw-bold">{{ sale.vehicle.model }}</div>
+                            <span class="badge bg-light text-dark border mb-1">{{ sale.vehicle.type }}</span>
+                            {% if sale.vehicle.reg_number %}
+                            <div class="small text-primary"><i class="fas fa-id-card"></i> {{ sale.vehicle.reg_number }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ sale.type }}</td>
+                        <td>UGX {{ "{:,.2f}".format(sale.total_amount) }}</td>
+                        <td class="fw-bold text-{{ 'danger' if sale.balance > 0 else 'success' }}">
+                            UGX {{ "{:,.2f}".format(sale.balance) }}
+                        </td>
+                        <td>
+                            <!-- Logic to show Next Due Date -->
+                            {% if sale.type == 'Credit' and sale.next_payment_due %}
+                                {{ sale.next_payment_due.strftime('%d %b, %Y') }}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sale.status == 'Active' %}
+                                <span class="badge bg-primary">Active</span>
+                            {% elif sale.status == 'Completed' %}
+                                <span class="badge bg-success">Completed</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ sale.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sale.balance > 0 %}
+                            <!-- Assuming you have a 'make_payment' route, otherwise this links to customer_pay as a fallback -->
+                            <a href="{{ url_for('make_payment', id=sale.id) }}" class="btn btn-sm btn-outline-primary">Record Payment</a>
+                            {% else %}
+                            <a href="{{ url_for('view_agreement', sale_id=sale.id) }}" class="btn btn-sm btn-light">View</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

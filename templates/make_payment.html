@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Record Payment for Account #{{ sale.id }}</h2>
+<div class="card p-4 shadow-sm" style="max-width: 500px">
+    <div class="alert alert-info">
+        <strong>Vehicle:</strong> {{ sale.vehicle.model }}<br>
+        <strong>Customer:</strong> {{ sale.customer.name }}<br>
+        <strong>Outstanding Balance:</strong> UGX {{ "{:,.2f}".format(sale.balance) }}
+    </div>
+
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+            {{ form.amount.label(class="form-label") }}
+            {{ form.amount(class="form-control") }}
+        </div>
+        <div class="mb-3">
+            {{ form.method.label(class="form-label") }}
+            {{ form.method(class="form-select") }}
+        </div>
+        <div class="mb-3">
+            {{ form.reference.label(class="form-label") }}
+            {{ form.reference(class="form-control") }}
+        </div>
+        {{ form.submit(class="btn btn-primary w-100") }}
+    </form>
+</div>
+{% endblock %}

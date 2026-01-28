@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt #{{ payment.id }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; padding: 20px; color: #334155; }
+        .receipt { background: white; max-width: 400px; margin: 0 auto; padding: 30px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 2px dashed #e2e8f0; padding-bottom: 20px; margin-bottom: 20px; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: #0f172a; }
+        .row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; }
+        .total { border-top: 2px solid #0f172a; margin-top: 20px; padding-top: 15px; font-size: 1.2rem; font-weight: 700; text-align: right; }
+        .badge { display: inline-block; padding: 4px 8px; background: #dcfce7; color: #166534; border-radius: 4px; font-size: 0.8rem; }
+        .footer { text-align: center; margin-top: 20px; font-size: 0.8rem; color: #94a3b8; }
+        @media print { body { background: white; } .no-print { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="receipt">
+        <div class="header">
+            <div class="logo">N & E Automotives</div>
+            <div style="font-size: 0.8rem; color: #64748b; margin-top: 5px;">Official Payment Receipt</div>
+            <div class="badge">Paid</div>
+        </div>
+
+        <div class="row">
+            <span>Date:</span>
+            <span>{{ payment.date.strftime('%d %b, %Y %H:%M') }}</span>
+        </div>
+        <div class="row">
+            <span>Receipt ID:</span>
+            <span>#{{ payment.id }}</span>
+        </div>
+        <div class="row">
+            <span>Method:</span>
+            <span>{{ payment.method }}</span>
+        </div>
+        <div class="row">
+            <span>Ref:</span>
+            <span>{{ payment.reference }}</span>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #f1f5f9; margin: 15px 0;">
+
+        <div style="font-weight: 600; margin-bottom: 5px;">Payment Details</div>
+        <div class="row">
+            <span>Account:</span>
+            <span>#{{ payment.sale.id }} ({{ payment.sale.vehicle.model }})</span>
+        </div>
+        <div class="row">
+            <span>Customer:</span>
+            <span>{{ payment.sale.customer.name }}</span>
+        </div>
+
+        <div class="total">
+            UGX {{ "{:,.0f}".format(payment.amount) }}
+        </div>
+
+        <div class="footer no-print">
+            <button onclick="window.print()" style="background: #0f172a; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Print Receipt</button>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- NOTIFICATIONS SECTION -->
+{% if overdue_sales|length > 0 %}
+<div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+    <h5 class="alert-heading"><i class="fas fa-exclamation-triangle me-2"></i> Overdue Payments Alert!</h5>
+    <p class="mb-0">The following customers have pending payments past their due date:</p>
+    <hr>
+    <ul class="mb-0 ps-3">
+        {% for sale in overdue_sales %}
+        <li>
+            <strong>{{ sale.customer.name }}</strong> ({{ sale.vehicle.model }}) - 
+            Due: {{ sale.next_payment_due.strftime('%d %b, %Y') }} | 
+            <span class="fw-bold">Bal: UGX {{ "{:,.0f}".format(sale.balance) }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 style="font-weight: 700; color: var(--primary); font-size: 1.5rem;">Overview</h2>
+        <p class="text-muted small mb-0">Welcome back, {{ current_user.name }}.</p>
+    </div>
+    <div>
+        <a href="{{ url_for('new_sale') }}" class="btn btn-primary btn-sm shadow"><i class="fas fa-plus me-2"></i> New Sale</a>
+    </div>
+</div>
+
+<!-- Metrics (Compact Layout) -->
+<!-- Changed g-4 to g-2 (smaller gaps) -->
+<!-- Changed col-md-3 to col-md-2 (smaller width) -->
+<div class="row g-2 mb-4">
+    
+    <!-- 1. Total Company Balance -->
+    <div class="col-md-2 col-sm-6">
+        <div class="stat-card bg-gradient-1 shadow p-2 text-center"> <!-- Added p-2 for compact padding -->
+            <div class="small text-white-50 fw-bold">Company Balance</div>
+            <!-- Changed h3 to h4 to fit smaller cards -->
+            <h4 class="fw-bold text-white mb-0 mt-1" style="font-size: 1.1rem; line-height: 1.2;">
+                UGX {{ "{:,.0f}".format(total_company_balance) }}
+            </h4>
+        </div>
+    </div>
+    
+    <!-- 2. Total Outstanding Balance -->
+    <div class="col-md-2 col-sm-6">
+        <div class="stat-card bg-gradient-3 shadow p-2 text-center">
+            <div class="small text-white-50 fw-bold">Outstanding</div>
+            <h4 class="fw-bold text-white mb-0 mt-1" style="font-size: 1.1rem; line-height: 1.2;">
+                UGX {{ "{:,.0f}".format(total_outstanding) }}
+            </h4>
+        </div>
+    </div>
+    
+    <!-- 3. Total Personal Balance -->
+    <div class="col-md-2 col-sm-6">
+        <div class="stat-card bg-gradient-2 shadow p-2 text-center">
+            <div class="small text-white-50 fw-bold">Personal Balance</div>
+            <h4 class="fw-bold text-white mb-0 mt-1" style="font-size: 1.1rem; line-height: 1.2;">
+                UGX {{ "{:,.0f}".format(total_personal_balance) }}
+            </h4>
+        </div>
+    </div>
+    
+    <!-- 4. Total Tuk-Tuks Sold -->
+    <div class="col-md-2 col-sm-6">
+        <div class="stat-card bg-gradient-4 shadow p-2 text-center">
+            <div class="small text-white-50 fw-bold">Tuk-Tuks Sold</div>
+            <h4 class="fw-bold text-white mb-0 mt-1" style="font-size: 1.1rem; line-height: 1.2;">
+                {{ tuktuks_sold }}
+            </h4>
+        </div>
+    </div>
+
+    <!-- 5. Total Services Done -->
+    <div class="col-md-2 col-sm-6 offset-md-0"> <!-- Removed offset-md-9 to fit in one row -->
+        <div class="stat-card bg-gradient-3 shadow p-2 text-center">
+            <div class="small text-white-50 fw-bold">Services Done</div>
+            <h4 class="fw-bold text-white mb-0 mt-1" style="font-size: 1.1rem; line-height: 1.2;">
+                {{ services_done }}
+            </h4>
+        </div>
+    </div>
+</div>
+
+<!-- Tables -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white p-2 d-flex justify-content-between align-items-center"> <!-- Reduced padding here too -->
+                <h5 class="mb-0 small fw-bold">Recent Transactions</h5>
+                <a href="{{ url_for('sales_report') }}" class="text-decoration-none text-primary small">View Full Report</a>
+            </div>
+            
+            <!-- SEARCH & FILTER FORM -->
+            <div class="bg-light p-2 border-bottom">
+                <form method="GET" class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <input type="text" name="q" class="form-control form-control-sm" placeholder="Search..." value="{{ request.args.get('q', '') }}">
+                    </div>
+                    <div class="col-md-3">
+                        <input type="date" name="start_date" class="form-control form-control-sm" value="{{ request.args.get('start_date', '') }}">
+                    </div>
+                    <div class="col-md-3">
+                        <input type="date" name="end_date" class="form-control form-control-sm" value="{{ request.args.get('end_date', '') }}">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-secondary btn-sm"><i class="fas fa-search me-1"></i> Filter</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm align-middle mb-0"> <!-- Added table-sm -->
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Ref</th>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in payments %}
+                            <tr>
+                                <td class="ps-4"><span class="badge bg-light text-dark border small">#{{ p.id }}</span></td>
+                                <td class="small">{{ p.date.strftime('%d %b') }}</td>
+                                <td>
+                                    <div class="fw-bold small">{{ p.sale.customer.name if p.sale else 'Unknown' }}</div>
+                                </td>
+                                <td class="small">
+                                    {% if p.sale and p.sale.vehicle %}
+                                        {{ p.sale.vehicle.model }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-bold text-success small">UGX {{ "{:,.0f}".format(p.amount) }}</td>
+                                <td class="small">{{ p.method }}</td>
+                                <td>
+                                    {% if p.status == 'Completed' %}
+                                        <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 small">Done</span>
+                                    {% elif p.status == 'Pending' %}
+                                        <span class="badge bg-warning-subtle text-warning rounded-pill px-2 py-1 small">Wait</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1 small">{{ p.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="7" class="text-center py-4 text-muted small">No transactions found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

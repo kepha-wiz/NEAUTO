@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert border-0 bg-white shadow-sm d-flex align-items-center p-3 rounded">
+                <div class="bg-light rounded-circle p-3 me-3 text-primary">
+                    <i class="fas fa-user fa-lg"></i>
+                </div>
+                <div>
+                    <h5 class="mb-0">Welcome, {{ profile.name }}</h5>
+                    <small class="text-muted">Account ID: #{{ profile.id }} | {{ profile.phone }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mb-4">My Credit Accounts</h4>
+    <div class="row">
+        {% for sale in sales %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5 class="card-title mb-0">{{ sale.vehicle.model }}</h5>
+                        <span class="badge bg-primary">{{ sale.vehicle.type }}</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 6px;">
+                        {% set paid = sale.total_amount - sale.balance %}
+                        {% set percent = (paid / sale.total_amount * 100) %}
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ percent }}%" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mb-3">
+                        <span>Paid: UGX {{ "{:,.0f}".format(paid) }}</span>
+                        <span>Balance: UGX {{ "{:,.0f}".format(sale.balance) }}</span>
+                    </div>
+                    <div class="d-grid">
+                        {% if sale.balance > 0 %}
+                        <a href="{{ url_for('customer_pay', id=sale.id) }}" class="btn btn-primary rounded-pill shadow">
+                            Pay Installment (UGX {{ "{:,.0f}".format(sale.monthly_installment) }})
+                        </a>
+                        {% else %}
+                        <button class="btn btn-outline-success rounded-pill" disabled><i class="fas fa-check me-2"></i>Fully Paid</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png" width="100" class="mb-3 opacity-50">
+            <h5 class="text-muted">No active accounts found.</h5>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

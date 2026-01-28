@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales Agreement #{{ sale.id }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Open Sans', sans-serif; color: #000; background: #555; padding: 20px; line-height: 1.6; }
+        .paper { 
+            background: white; width: 210mm; min-height: 297mm; margin: 0 auto; 
+            padding: 25mm; box-shadow: 0 0 15px rgba(0,0,0,0.3); 
+        }
+        h1 { font-family: 'Libre Baskerville', serif; font-size: 24pt; text-align: center; text-transform: uppercase; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 30px; }
+        h2 { font-size: 14pt; text-transform: uppercase; font-weight: 700; margin-top: 20px; margin-bottom: 10px; background: #f0f0f0; padding: 5px 10px; }
+        ul { list-style-type: none; padding-left: 10px; }
+        li { margin-bottom: 5px; }
+        .amount { font-family: 'Libre Baskerville', serif; font-weight: bold; text-decoration: underline; }
+        .company-name { text-align: center; font-weight: bold; margin-bottom: 5px; }
+        .no-print { text-align: center; margin-top: 20px; }
+        @media print { body { background: white; padding: 0; } .paper { box-shadow: none; width: 100%; padding: 20mm; margin: 0; } .no-print { display: none; } }
+    </style>
+</head>
+<body>
+
+<div class="paper">
+    <div class="company-name">N & E Automotives</div>
+    <h1>Sales Agreement</h1>
+    
+    <p class="text-center" style="margin-bottom: 30px;"><em>(Motor Vehicle Sale on an Installment Basis)</em></p>
+
+    <h2>Vehicle Details</h2>
+    <p>The Seller agrees to sell, and Buyer agrees to purchase the following motor vehicle:</p>
+    <ul>
+        <li><strong>Make/Model:</strong> {{ sale.vehicle.model }}</li>
+        <li><strong>Year of Manufacture:</strong> {{ sale.vehicle.year }}</li>
+        <li><strong>Color:</strong> {{ sale.vehicle.color }}</li>
+    </ul>
+
+    <h2>Purchase Price</h2>
+    <p>The total purchase price is <span class="amount">UGX {{ "{:,.0f}".format(sale.total_amount) }}</span>.</p>
+
+    <h2>Payment Terms</h2>
+    <ul>
+        <li><strong>Initial Deposit:</strong> UGX {{ "{:,.0f}".format(sale.down_payment) }}</li>
+        <li><strong>Outstanding Balance:</strong> UGX {{ "{:,.0f}".format(sale.balance) }}</li>
+        <li><strong>Installments:</strong> Balance to be paid in {{ sale.duration_months }} monthly installments of UGX {{ "{:,.0f}".format(sale.monthly_installment) }} starting from {{ start_date.strftime('%B %d %Y') }} to {{ end_date.strftime('%B %d %Y') }}.</li>
+    </ul>
+
+    <h2>Ownership & Possession</h2>
+    <p>Possession is given upon deposit. Full ownership is transferred after complete payment.</p>
+
+    <h2>Default Clause</h2>
+    <p>A 7-day grace period is allowed for late payments. Beyond this, Seller may impose penalties or repossess tricycle/tuk tuk.</p>
+
+    <h2>Governing Law</h2>
+    <p>This Agreement is governed by laws of the Republic of Uganda.</p>
+
+    <p style="margin-top: 50px;"><strong>Buyer Name:</strong> {{ sale.customer.name }}</p>
+    <p><strong>NIN:</strong> {{ sale.customer.id_card }}</p>
+
+</div>
+
+<div class="no-print">
+    <button onclick="window.print()" style="padding: 10px 20px; font-size: 16px; cursor: pointer;">Print Agreement</button>
+</div>
+
+</body>
+</html>

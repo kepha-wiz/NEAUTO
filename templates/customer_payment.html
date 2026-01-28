@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Record Payment</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>Sale ID:</strong> #{{ sale.id }} <br>
+                        <strong>Vehicle:</strong> {{ sale.vehicle.model }} <br>
+                        <strong>Outstanding Balance:</strong> UGX {{ "{:,.0f}".format(sale.balance) }}
+                    </div>
+
+                    <form method="POST" action="{{ url_for('customer_pay', id=sale.id) }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.amount.label(class="form-label") }}
+                            {{ form.amount(class="form-control", placeholder="Enter amount", required=True) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.network.label(class="form-label") }}
+                            <!-- Added id="networkSelect" for JavaScript control -->
+                            {{ form.network(class="form-select", id="networkSelect") }}
+                        </div>
+
+                        <!-- Phone field wrapper (Hidden if Cash is selected) -->
+                        <div class="mb-3" id="phoneField">
+                            {{ form.phone.label(class="form-label") }}
+                            {{ form.phone(class="form-control", placeholder="07xxxxxxxx") }}
+                        </div>
+
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-success") }}
+                        </div>
+                    </form>
+                    
+                    <hr>
+                    <div class="text-center">
+                        <small class="text-muted">
+                            Note: Selecting "Cash" records the payment immediately.<br>
+                            Mobile Money options are for manual recording or API integration.
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-3 text-center">
+                <a href="{{ url_for('customer_portal') }}" class="btn btn-secondary btn-sm">Back to Portal</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simple script to hide phone number if Cash is selected
+    document.getElementById('networkSelect').addEventListener('change', function() {
+        var phoneField = document.getElementById('phoneField');
+        if (this.value === 'Cash') {
+            phoneField.style.display = 'none';
+        } else {
+            phoneField.style.display = 'block';
+        }
+    });
+    
+    // Run on load in case page refreshes with 'Cash' selected
+    document.addEventListener('DOMContentLoaded', function() {
+        var networkSelect = document.getElementById('networkSelect');
+        if (networkSelect.value === 'Cash') {
+            document.getElementById('phoneField').style.display = 'none';
+        }
+    });
+</script>
+
+{% endblock %}
